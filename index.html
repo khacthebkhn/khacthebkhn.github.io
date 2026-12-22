@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Community-maintained Azur Lane PvE tier list and searchable ship wiki with level 125 stats, skills, and recommended equipment.">
   <title>Azur Lane Community Guide</title>
-  <link rel="stylesheet" href="assets/styles.css?v=gear-thumbnails">
+  <link rel="stylesheet" href="assets/styles.css?v=20261222">
 </head>
 <body>
   <header class="site-header">
@@ -29,7 +29,7 @@
         <div>
           <p class="eyebrow">Endgame PvE</p>
           <h1 id="tier-title">Community Tier List</h1>
-          <p>Current REGAL ratings translated into an ECTL-style tier scale. Change the content mode because ship performance is encounter-specific.</p>
+          <p>Choose a fight to see how each ship performs. W15/16 mob includes fleet-specific editorial grades with player reports linked in the ship notes.</p>
         </div>
         <p class="data-date" id="tier-data-date"></p>
       </div>
@@ -76,6 +76,7 @@
           <p class="ship-meta" id="tier-selected-meta"></p>
           <p class="stat-line" id="tier-selected-stats"></p>
           <p id="tier-selected-description"></p>
+          <aside id="tier-review" class="rating-review" hidden></aside>
           <div class="selected-actions">
             <a class="button primary" id="tier-selected-wiki" href="wiki/#/755-azuchi">Open full Wiki page</a>
           </div>
@@ -83,7 +84,7 @@
       </article>
 
       <div class="tier-board" id="tier-board" aria-label="Ship tier board"></div>
-      <p class="legend">REGAL rating → ECTL tier: SS→EX · S→0 · A→1 · B→2 · C→3 · D→4 · F→5 · unrated→N. An asterisk marks a situational rating.</p>
+      <p class="legend">SSS and SS → Tier EX · S → 0 · A → 1 · B → 2 · C → 3 · D → 4 · F → 5. An asterisk marks a situational grade. General PvE uses the lower median of available scenario grades. Campaign uses the four campaign scenarios.</p>
     </section>
 
     <section class="view" id="wiki-view" aria-labelledby="wiki-title" hidden>
@@ -145,9 +146,10 @@
       <section class="detail-section" aria-labelledby="detail-ratings-title">
         <div class="section-heading">
           <h2 id="detail-ratings-title">Community ratings</h2>
-          <p>REGAL endgame PvE ratings by content.</p>
+          <p>Scenario grades come from REGAL unless an editorial review is shown below.</p>
         </div>
         <div class="rating-grid" id="detail-ratings"></div>
+        <aside id="detail-review" class="rating-review" hidden></aside>
       </section>
 
       <section class="detail-section" aria-labelledby="detail-stats-title">
@@ -177,10 +179,10 @@
   </main>
 
   <footer class="site-footer">
-    <p>Unofficial community reference. Ratings and equipment recommendations: <a href="https://azur-lane-regal.suchiguma.com/" target="_blank" rel="noreferrer">REGAL</a>. Ship information: <a href="https://azurlane.koumakan.jp/" target="_blank" rel="noreferrer">Azur Lane Wiki</a>.</p>
+    <p>Unofficial community reference. <a href="https://azur-lane-regal.suchiguma.com/" target="_blank" rel="noreferrer">REGAL</a> supplies baseline grades and equipment recommendations. Ship details draw on the <a href="https://azurlane.koumakan.jp/" target="_blank" rel="noreferrer">Azur Lane Wiki</a> and game data.</p>
   </footer>
 
-  <script src="assets/ship-data.js"></script>
-  <script src="assets/app.js?v=gear-thumbnails"></script>
+  <script src="assets/ship-data.js?v=20261222"></script>
+  <script src="assets/app.js?v=20261222"></script>
 </body>
 </html>

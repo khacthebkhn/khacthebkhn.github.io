@@ -17,10 +17,28 @@
   const detailView = $("#detail-view");
   const navLinks = Array.from(document.querySelectorAll("[data-nav]"));
 
-  const ratingOrder = ["F", "D", "C", "B", "A", "S", "SS"];
-  const tierOrder = ["Tier EX", "Tier 0", "Tier 1", "Tier 2", "Tier 3", "Tier 4", "Tier 5", "Tier N"];
+  const ratingOrder = ["F", "D", "C", "B", "A", "S", "SS", "SSS"];
+  const tierOrder = ["Tier EX", "Tier 0", "Tier 1", "Tier 2", "Tier 3", "Tier 4", "Tier 5", "Unrated"];
   const ratingModes = ["Hard Arbiter", "META", "CM", "W14 Mob", "W14 Boss", "W15/16 Mob", "W15/16 Boss", "EX"];
   const campaignModes = ["W14 Mob", "W14 Boss", "W15/16 Mob", "W15/16 Boss"];
+  // Keep editorial judgments separate from the REGAL import so both grades remain visible.
+  const mobReviews = {
+    20037: {
+      grade: "S*",
+      note: "Bayard earns a provisional Tier 0 as a gun damage dealer in a 16-4 auto mob fleet with enough anti-air cover. One player reported clearing lethal mobs with her. After reaching 100%, the same fleet could also take the boss with submarine support. Her torpedo damage reduction, recurring evasion boost and emergency dodge help her survive repeated waves. The boss placement uses the separate boss grade.",
+      sources: [["Player reports on Bayard’s mob damage", "https://www.reddit.com/r/AzureLane/comments/1g1uj90/"]]
+    },
+    377: {
+      grade: "S*",
+      note: "Independence (Retrofit) earns Tier 0 in a 16-4 mob fleet built around Raffaello. Time her airstrikes so Raffaello fires within the next ten seconds to benefit from Artist’s Blessing. Budget a healer slot separately. The documented example targets a two-mob-fleet clear.",
+      sources: [["Chapter 16 fleet and reload setup", "https://suchiguma.github.io/guides/chapter-16-fleets/"], ["Player report using Independence in W16", "https://www.reddit.com/r/AzurLane/comments/1xhpzmt/how_necessary_are_healers/"]]
+    },
+    770: {
+      grade: "S*",
+      note: "Provisional Tier 0 for mobbing with Dash of Romance and frequent main-fleet attacks. The formation gives the vanguard 40% EVA at a cost of 8% FP. Le Fantasque’s torpedoes heal her and, in formation, the ally with the lowest HP percentage. This placement is an estimate from her skills and early player discussion. First-clear reliability on lethal 16-4 is still unverified.",
+      sources: [["Event skill discussion", "https://www.reddit.com/r/AzurLane/comments/1yngqri/to_you_my_hero_character_skills/"]]
+    }
+  };
   const hullGroups = {
     BB: ["BB", "BC", "BBV", "BM", "IXm"],
     CV: ["CV", "CVL"],
@@ -99,6 +117,7 @@
   function ratingToTier(value) {
     const rating = normalizeRating(value);
     return {
+      SSS: "Tier EX",
       SS: "Tier EX",
       S: "Tier 0",
       A: "Tier 1",
@@ -106,12 +125,17 @@
       C: "Tier 3",
       D: "Tier 4",
       F: "Tier 5"
-    }[rating] || "Tier N";
+    }[rating] || "Unrated";
+  }
+
+  function scenarioRating(ship, mode) {
+    if (mode === "W15/16 Mob" && mobReviews[ship.id]) return mobReviews[ship.id].grade;
+    return ship.ratings[mode] || "";
   }
 
   function medianRating(ship, modes) {
     const values = modes
-      .map(mode => ship.ratings[mode])
+      .map(mode => scenarioRating(ship, mode))
       .filter(Boolean)
       .map(raw => ({ raw, rank: ratingOrder.indexOf(normalizeRating(raw)) }))
       .filter(item => item.rank >= 0)
@@ -122,7 +146,22 @@
   function getRating(ship, mode) {
     if (mode === "General PvE") return medianRating(ship, ratingModes);
     if (mode === "Campaign") return medianRating(ship, campaignModes);
-    return ship.ratings[mode] || "";
+    return scenarioRating(ship, mode);
+  }
+
+  function renderMobReview(container, ship, show) {
+    const review = mobReviews[ship.id];
+    container.replaceChildren();
+    container.hidden = !show || !review;
+    if (container.hidden) return;
+    const original = ship.ratings["W15/16 Mob"] || "Unrated";
+    container.append(create("strong", "", `W15/16 mob · Editorial ${review.grade} · REGAL ${original}`));
+    container.append(create("p", "", review.note));
+    for (const [title, url] of review.sources) {
+      const link = create("a", "", title);
+      link.href = url;
+      container.append(link);
+    }
   }
 
   function inHullGroup(ship, group) {
@@ -169,6 +208,7 @@
     const statKeys = ["HP", "FP", "TRP", "AA", "AVI", "RLD", "ACC", "EVA"];
     $("#tier-selected-stats").textContent = `Lv.125 · ${statKeys.filter(key => ship.stats[key] !== undefined).map(key => `${key} ${ship.stats[key]}`).join(" · ")}`;
     $("#tier-selected-description").textContent = ship.desc || "No community note is available for this ship.";
+    renderMobReview($("#tier-review"), ship, ["General PvE", "Campaign", "W15/16 Mob"].includes(tierState.mode));
     $("#tier-selected-wiki").href = shipHref(ship);
   }
 
@@ -407,9 +447,11 @@
     ["General PvE", "Campaign", ...ratingModes].forEach(mode => {
       const raw = getRating(ship, mode);
       const card = create("div", "rating-card");
-      card.append(create("span", "", mode), create("strong", "", raw || "Unrated"), create("span", "rating-value", ratingToTier(raw)));
+      card.append(create("span", "", mode), create("strong", "", raw || "Unrated"));
+      if (raw) card.append(create("span", "rating-value", ratingToTier(raw)));
       ratings.append(card);
     });
+    renderMobReview($("#detail-review"), ship, true);
 
     const stats = $("#detail-stats");
     stats.replaceChildren();

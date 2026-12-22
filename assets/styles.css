@@ -840,3 +840,14 @@ button.button {
     animation-duration: 0.01ms !important;
   }
 }
+.rating-review {
+  margin-block: 1rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 3px solid currentColor;
+}
+
+.rating-review a {
+  display: inline-block;
+  margin-inline-end: 1rem;
+  text-decoration: underline;
+}
